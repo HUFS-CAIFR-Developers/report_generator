@@ -37,7 +37,8 @@ def post_report(pdf_path: Path, card_path: Path | None, context: dict, category:
         # 리포트를 만든 날짜 (숏츠 주소를 붙여 다시 올릴 때 자정이 지나도 같은 날짜로 덮어쓰게)
         "date": context["date"].replace(".", "-"),
         "category": category,
-        "company": context["company1"],
+        # 프론트가 쉼표로 나눠 기업 태그를 만든다
+        "company": ", ".join(context[f"company{i}"] for i in (1, 2, 3) if context.get(f"company{i}")),
         "title": context["final_title"],
         "desc": summary,
         "summary": summary,
