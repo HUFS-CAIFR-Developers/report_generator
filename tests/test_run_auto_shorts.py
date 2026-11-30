@@ -96,12 +96,19 @@ def test_reupload_keeps_report_date(monkeypatch, tmp_path):
     monkeypatch.setattr(api_upload.config, "REPORT_API_TOKEN", "t")
     monkeypatch.setattr(api_upload.config, "REPORT_API_URL", "https://api.example.com/api/generator/reports")
     monkeypatch.setattr(api_upload.requests, "post", fake_post)
-    context = {"date": "2026.11.26", "company1": "삼성전자", "final_title": "t", "final_summary": "s",
+    context = {"date": "2026.11.26", "company1": "삼성전자", "company2": "SK하이닉스", "company3": "KB금융",
+               "final_title": "t", "final_summary": "s",
                "article_summary1": "k", "article_title": "a", "article_content": "c"}
     api_upload.post_report(pdf, None, context, youtube_url="https://youtube.com/shorts/abc")
     # 자정이 지나 다시 올려도 리포트를 만든 날짜 그대로
     assert sent["report"]["date"] == "2026-11-26"
     assert sent["report"]["youtube_url"] == "https://youtube.com/shorts/abc"
+    # 선정 기업 전부를 쉼표로 (프론트가 나눠 태그로 보여 준다)
+    assert sent["report"]["company"] == "삼성전자, SK하이닉스, KB금융"
+
+    del context["company2"], context["company3"]
+    api_upload.post_report(pdf, None, context)
+    assert sent["report"]["company"] == "삼성전자"
 
 
 def test_no_upload_does_not_repost(monkeypatch):
